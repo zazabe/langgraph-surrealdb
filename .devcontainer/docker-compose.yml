@@ -3,6 +3,8 @@ services:
     image: mcr.microsoft.com/devcontainers/python:3.12
     environment:
       - UV_LINK_MODE=copy
+    env_file:
+      - .env
     volumes:
       - ..:/workspaces/checkpoint:cached
     command: sleep infinity

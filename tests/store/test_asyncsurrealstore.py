@@ -13,7 +13,12 @@ from langgraph.store.base import (
     SearchOp,
 )
 
-from langgraph_surrealdb import SurrealStoreIndexSettings, SurrealStoreTTLSettings
+from langgraph_surrealdb import (
+    AsyncSurrealStore,
+    SurrealStoreIndexSettings,
+    SurrealStoreTTLSettings,
+)
+from langgraph_surrealdb.store.settings import SurrealStoreSettings
 from tests.fixtures.store import AsyncStoreFactory, CharacterEmbeddings
 
 
@@ -384,6 +389,27 @@ async def test_vector_search(
         assert all(result.key != "hidden" for result in vector_results)
         ordinary_results = await store.asearch(("docs",))
         assert any(result.key == "hidden" for result in ordinary_results)
+
+
+async def test_indexed_setup_preserves_existing_data(
+    async_store_factory: AsyncStoreFactory,
+    root_store_settings: SurrealStoreSettings,
+) -> None:
+    index = SurrealStoreIndexSettings(enabled=True, dimensions=32, fields=["text"])
+    embed = CharacterEmbeddings(dims=32)
+    value = {"text": "an apple"}
+
+    async with async_store_factory(index=index, embed=embed) as store:
+        await store.aput(("upgrade",), "item", value)
+
+        settings = root_store_settings.model_copy(update={"index": index}, deep=True)
+        async with AsyncSurrealStore.from_settings(
+            settings, embed=embed
+        ) as setup_store:
+            await setup_store.setup()
+
+        results = await store.asearch(("upgrade",), query="apple")
+        assert [(item.key, item.value) for item in results] == [("item", value)]
 
 
 async def test_vector_field_override_and_stale_vector_cleanup(

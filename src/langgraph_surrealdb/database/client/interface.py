@@ -2,7 +2,6 @@ from typing import Any, Protocol, overload
 
 from pydantic import ValidationError
 from surrealdb import SurrealError
-from surrealdb.data.types.record_id import RecordIdType
 from surrealdb.types import Value
 
 from langgraph_surrealdb.database.client.error import SurrealQueryError
@@ -50,30 +49,11 @@ def _build_fn_args(vars: dict[str, Any] | None) -> tuple[str, dict[str, Value]]:
 
 
 class SurrealConnectionProtocol(Protocol):
-    def query(
-        self,
-        query: str,
-        vars: dict[str, Value] | None = None,
-    ) -> Value: ...
-
     def query_raw(
         self,
         query: str,
-        params: dict[str, Value] | None = None,
+        vars: dict[str, Value] | None = None,
     ) -> dict[str, Any]: ...
-
-    def select(
-        self,
-        record: RecordIdType,
-    ) -> Any: ...
-
-    def upsert(
-        self,
-        record: RecordIdType,
-        data: Value | None = None,
-    ) -> Value: ...
-
-    def delete(self, record: RecordIdType) -> Value: ...
 
     def close(self) -> None: ...
 
@@ -106,7 +86,7 @@ class SurrealConnection:
     ) -> QueryRawResult[T]:
         params = _normalize_vars(vars)
         try:
-            raw = self._conn.query_raw(query, params=params)
+            raw = self._conn.query_raw(query, vars=params)
             return QueryRawResult[Any].model_validate(raw)
         except SurrealError as e:
             raise SurrealQueryError(
@@ -294,33 +274,11 @@ class SurrealConnection:
 
 
 class SurrealAsyncConnectionProtocol(Protocol):
-    async def query(
-        self,
-        query: str,
-        vars: dict[str, Value] | None = None,
-    ) -> Value: ...
-
     async def query_raw(
         self,
         query: str,
-        params: dict[str, Value] | None = None,
+        vars: dict[str, Value] | None = None,
     ) -> dict[str, Any]: ...
-
-    async def select(
-        self,
-        record: RecordIdType,
-    ) -> Any: ...
-
-    async def upsert(
-        self,
-        record: RecordIdType,
-        data: Value | None = None,
-    ) -> Value: ...
-
-    async def delete(
-        self,
-        record: RecordIdType,
-    ) -> Value: ...
 
     async def close(self) -> None: ...
 
@@ -353,7 +311,7 @@ class SurrealAsyncConnection:
     ) -> QueryRawResult[T]:
         params = _normalize_vars(vars)
         try:
-            raw = await self._conn.query_raw(query, params=params)
+            raw = await self._conn.query_raw(query, vars=params)
             return QueryRawResult[Any].model_validate(raw)
         except SurrealError as e:
             raise SurrealQueryError(
