@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/zazabe/langgraph-surrealdb/compare/langgraph-surrealdb-v0.5.0...langgraph-surrealdb-v0.5.1) (2026-12-16)
+
+
+### Chores
+
+* Update the dev container to Python 3.12 and SurrealDB 4.1.0-dev ([#19](https://github.com/zazabe/langgraph-surrealdb/issues/19)) ([7c44f7a](https://github.com/zazabe/langgraph-surrealdb/commit/7c44f7a9330682725b3176fb5a3ed329af862978))
+
 ## [0.5.0](https://github.com/zazabe/langgraph-surrealdb/compare/langgraph-surrealdb-v0.4.0...langgraph-surrealdb-v0.5.0) (2026-08-11)
 
 
