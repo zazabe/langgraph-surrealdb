@@ -42,6 +42,21 @@ export LANGGRAPH_SURREALDB_PASSWORD="pass"
 
 The database configuration is shared by checkpoint and store integrations.
 
+### Upgrade from SurrealDB 3.x
+
+This integration is tested against SurrealDB Server 4.1.0 and uses the SurrealDB
+Python SDK 3.x. Upgrade the integration before the server: older Python SDKs
+send datetimes in a format that SurrealDB 4.x rejects.
+
+For an existing datastore, follow the [SurrealDB 4.1.0 upgrade notes](https://surrealdb.com/changelog/surrealdb/4.1.0#upgrade-notes).
+Stop all nodes and take a verified backup before starting 4.1.0 with
+`SURREAL_EXPERIMENTAL_UPGRADE_FROM_3X=true`. Remove the setting once the server
+reports ready. The on-disk upgrade is one-way; rolling back requires restoring
+the backup. Fresh datastores do not need this setting.
+
+For an existing indexed store, rerun `setup()` as an admin with the same table
+and index settings to update the search functions and rebuild the indexes.
+
 ## Checkpoint
 
 Persist LangGraph thread state with `SurrealSaver` or `AsyncSurrealSaver`.

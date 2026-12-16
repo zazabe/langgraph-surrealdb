@@ -30,8 +30,8 @@ DEFINE FUNCTION OVERWRITE fn::remove_english_stopwords($input: string) -> string
         "the", "to", "what", "where", "which", "who", "why", "with"
     ];
     RETURN string::split(string::lowercase($input), " ")
-        .filter(|$token| {
-            return $token != "" AND $token NOT IN $stopwords;
+        .filter(|$word| {
+            return $word != "" AND $word NOT IN $stopwords;
         })
         .join(" ");
 };

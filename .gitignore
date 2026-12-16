@@ -20,3 +20,5 @@ coverage.*
 .coverage
 htmlcov/
 .test-results/
+.opencode/
+opencode*

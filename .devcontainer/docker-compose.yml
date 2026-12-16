@@ -1,8 +1,10 @@
 services:
   app:
-    image: mcr.microsoft.com/devcontainers/python:3.10
+    image: mcr.microsoft.com/devcontainers/python:3.12
     environment:
       - UV_LINK_MODE=copy
+    env_file:
+      - .env
     volumes:
       - ..:/workspaces/checkpoint:cached
     command: sleep infinity
@@ -11,14 +13,14 @@ services:
 
   surrealdb:
     command: start --log info
-    image: docker.io/surrealdb/surrealdb:v3.1.4-dev
+    image: docker.io/surrealdb/surrealdb:v4.1.0-dev
     restart: unless-stopped
     volumes:
       - surrealdb-data:/data
     environment:
       SURREAL_USER: root
       SURREAL_PASS: secret
-      SURREAL_PATH: rocksdb:/data/surreal.db
+      SURREAL_PATH: surrealkv:/data/store.db
       DEFAULT_NAMESPACE: langgraph
       DEFAULT_DATABASE: checkpoint
     healthcheck:

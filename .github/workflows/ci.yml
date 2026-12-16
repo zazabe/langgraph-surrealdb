@@ -39,12 +39,12 @@ jobs:
       SURREAL_PASS: secret
     services:
       surrealdb:
-        image: docker.io/surrealdb/surrealdb:latest
+        image: docker.io/surrealdb/surrealdb:v4.1.0
         ports:
           - 8000:8000
         command: start
         env:
-          SURREAL_PATH: rocksdb:/tmp/surreal.db
+          SURREAL_PATH: memory
           SURREAL_USER: ${{ env.SURREAL_USER }}
           SURREAL_PASS: ${{ env.SURREAL_PASS }}
           DEFAULT_NAMESPACE: ${{ env.SURREAL_NS }}
@@ -63,7 +63,7 @@ jobs:
         run: |
           set -o pipefail
           for attempt in $(seq 1 30); do
-            if curl -sf "http://127.0.0.1:8000/health" >/dev/null; then
+            if curl -sf "http://127.0.0.1:8000/ready" >/dev/null; then
               exit 0
             fi
             sleep 1
