@@ -1,6 +1,6 @@
 services:
   app:
-    image: mcr.microsoft.com/devcontainers/python:3.10
+    image: mcr.microsoft.com/devcontainers/python:3.12
     environment:
       - UV_LINK_MODE=copy
     volumes:
